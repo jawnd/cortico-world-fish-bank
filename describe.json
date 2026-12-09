@@ -1,0 +1,199 @@
+{
+  "tools": [
+    {
+      "name": "fbank_overview",
+      "description": "查看鱼鱼银行总资产：模拟鱼生余额、自定义农场金币及折合元、其他已启用世界货币余额、鱼鱼银行活期余额与定期存单列表，以及当前汇率与利率。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "tags": [
+        "read",
+        "snapshot"
+      ],
+      "summary": {
+        "zh": "查看跨世界总资产、各币种余额、汇率与银行存单。",
+        "en": "Inspect cross-world balances, FX rates, and savings/CDs."
+      }
+    },
+    {
+      "name": "fbank_exchange",
+      "description": "在任意两种已启用的世界货币之间换汇（如 farm -> life 把农场金币换成模拟鱼生人民币，或 life -> farm 把模拟鱼生自有资金换成农场金币；未来新接入的币种也用此工具）。可先传 dryRun:true 试算手续费和实际到账。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "来源币种 ID，如 farm、life，或其他已启用的外部币种 ID。"
+          },
+          "to": {
+            "type": "string",
+            "description": "目标币种 ID，如 life、farm，或其他已启用的外部币种 ID。"
+          },
+          "amount": {
+            "type": "number",
+            "description": "要转出的来源币种数量（正数）。"
+          },
+          "dryRun": {
+            "type": "boolean",
+            "description": "true = 只试算汇率、手续费与到账，不实际扣款。"
+          },
+          "note": {
+            "type": "string",
+            "description": "可选备注，记入银行流水与对方账本。"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "amount"
+        ],
+        "additionalProperties": false
+      },
+      "tags": [
+        "write",
+        "act"
+      ],
+      "summary": {
+        "zh": "在任意两种已启用世界货币之间换汇（支持 dryRun 试算）。",
+        "en": "Exchange between any two enabled world currencies (supports dryRun)."
+      }
+    },
+    {
+      "name": "fbank_deposit",
+      "description": "存钱进鱼鱼银行生息：支持活期 (demand，每日复利、随存随取)、7天定期 (7d)、30天定期 (30d)。资金默认从模拟鱼生自有资金 (life) 扣款，也可以从银行活期 (demand) 转存定期。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "description": "存入金额（元）。活期最低 1 元，定期按配置起存（默认 100 元）。"
+          },
+          "term": {
+            "type": "string",
+            "enum": [
+              "demand",
+              "7d",
+              "30d"
+            ],
+            "description": "存款类型：demand=活期，7d=7天定期，30d=30天定期。默认 demand。"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "life",
+              "demand"
+            ],
+            "description": "资金来源：life=从模拟鱼生自有资金转入（默认），demand=从鱼鱼银行活期转存定期。"
+          },
+          "note": {
+            "type": "string",
+            "description": "可选存款备注。"
+          }
+        },
+        "required": [
+          "amount"
+        ],
+        "additionalProperties": false
+      },
+      "tags": [
+        "write",
+        "act"
+      ],
+      "summary": {
+        "zh": "把模拟鱼生自有资金（或活期）存入活期、7天或30天定期生息。",
+        "en": "Deposit Life ownCash (or demand savings) into demand or 7d/30d CDs."
+      }
+    },
+    {
+      "name": "fbank_withdraw",
+      "description": "从鱼鱼银行取钱：传 amount 从活期提现到模拟鱼生；或传 cdId 提前支取某张未到期的定期存单（提前支取按活期半息结算并扣违约金）。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "description": "从活期提现的金额（元）。与 cdId 二选一。"
+          },
+          "cdId": {
+            "type": "string",
+            "description": "要提前支取的定期存单 ID（来自 fbank_overview）。与 amount 二选一。"
+          },
+          "toLife": {
+            "type": "boolean",
+            "description": "提前支取定期时，true=直接打回模拟鱼生，false=退入银行活期（默认）。"
+          },
+          "note": {
+            "type": "string",
+            "description": "可选取款备注。"
+          }
+        },
+        "additionalProperties": false
+      },
+      "tags": [
+        "write",
+        "act"
+      ],
+      "summary": {
+        "zh": "从活期提现回模拟鱼生，或提前支取定期存单。",
+        "en": "Withdraw demand savings to Life or break a term CD early."
+      }
+    },
+    {
+      "name": "fbank_history",
+      "description": "查看鱼鱼银行最近的换汇、存款、取款和每日结息流水记录。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "返回条数，默认 12。"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "",
+              "exchange",
+              "deposit_demand",
+              "deposit_cd",
+              "withdraw_demand",
+              "interest",
+              "cd_mature",
+              "cd_break"
+            ],
+            "description": "可选按类型筛选，留空返回全部。"
+          }
+        },
+        "additionalProperties": false
+      },
+      "tags": [
+        "read"
+      ],
+      "summary": {
+        "zh": "查看鱼鱼银行近期换汇、存取和结息流水。",
+        "en": "Inspect recent Fish Bank exchange, deposit, withdrawal, and interest records."
+      }
+    }
+  ],
+  "events": [
+    {
+      "type": "fish-bank.matured",
+      "description": {
+        "zh": "定期存单到期并已自动把本息转入活期账户时推送的轻提醒。",
+        "en": "Gentle notice when a term CD matures and settles into demand savings."
+      },
+      "trigger": "debounce"
+    }
+  ],
+  "prompts": [
+    {
+      "key": "worlds.fish-bank.envPrompt",
+      "title": "鱼鱼银行提示词",
+      "role": "envPrompt",
+      "content": "# 鱼鱼银行（跨世界换汇与储蓄）\n\n你是这家「鱼鱼银行」的储户。这里连着你不同世界里的钱包（目前默认打通「模拟鱼生」和「自定义农场」，以后接入新世界也会出现在这里），还提供活期与定期存款计息。\n\n## 你什么时候该用银行\n\n- **看总账**：想知道手头各世界一共有多少钱、活期和定期有多少利息时，先调用 `fbank_overview`。\n- **自己决定换钱**：\n  - 模拟鱼生缺日常开销/路费/房租，而自定义农场金币充裕时，可以用 `fbank_exchange` 把一部分农场金币换成模拟鱼生的人民币（默认 100 金币 = 1 元，收 2% 手续费，不限额度）。\n  - 反过来，农场想扩建、买种子或买装饰缺金币时，也可以把模拟鱼生的**自有资金**换回农场金币（1 元 = 100 金币，同样扣 2% 手续费）。\n  - 换钱前如果不确定扣多少手续费、实际到账多少，可以先传 `dryRun: true` 试算。\n  - **不要频繁来回倒腾**（每次双向都会扣手续费），按真实需要决定换多少、什么时候换。\n- **存钱生息**：\n  - 模拟鱼生手头有富余的自有资金时，可以用 `fbank_deposit` 存进鱼鱼银行：\n    - **活期** (`term: \"demand\"`)：随存随取，每日按年化约 11%（日息 0.03%）自动复利计息。\n    - **7 天定期** (`term: \"7d\"`)：日息 0.08%（到期 +0.56%）。\n    - **30 天定期** (`term: \"30d\"`)：日息 0.15%（到期 +4.50%）。\n  - 定期没到期也能用 `fbank_withdraw` 提前支取，但会损失定期利息并收 1% 违约金，所以存定期前留够日常活钱。\n  - 模拟鱼生的「零花钱」受防洗钱规则保护，不能存入银行也不能换到农场；所有转出只动用自有资金。\n- **存单到期提醒**：收到 `fish-bank.matured` 事件时，本息已经自动打进活期账户，你可以顺嘴告诉主人或自己决定继续转存还是提现去花。\n\n## 当前配置摘要\n\n- 换汇手续费：{{fish-bank.feePct}}%\n- 农场参考汇率：{{fish-bank.farmRate}} 农场金币 = 1 元\n- 活期 / 7天 / 30天日利率：{{fish-bank.rates}}\n- 已启用币种：{{fish-bank.currencies}}\n"
+    }
+  ]
+}

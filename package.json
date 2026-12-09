@@ -1,0 +1,64 @@
+{
+  "name": "cortico-world-fish-bank",
+  "version": "1.0.0",
+  "private": false,
+  "type": "module",
+  "description": "鱼鱼银行：面向 Coopanion / Cortico 的跨世界货币清算与储蓄扩展。零修改原插件打通模拟鱼生与自定义农场双向换汇，支持活期/定期存款计息，并预留可插拔多货币接口以接入未来新插件。",
+  "author": "jawnd",
+  "license": "MIT",
+  "homepage": "https://github.com/jawnd/cortico-world-fish-bank#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jawnd/cortico-world-fish-bank.git"
+  },
+  "bugs": {
+    "url": "https://github.com/jawnd/cortico-world-fish-bank/issues"
+  },
+  "keywords": [
+    "cortico-world",
+    "cortico",
+    "coopanion",
+    "bank",
+    "exchange",
+    "economy"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./adapters": "./src/adapters.js"
+  },
+  "files": [
+    "src",
+    "dist",
+    "assets",
+    "describe.json",
+    "CHANGELOG.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "cortico": {
+    "kind": "world",
+    "api": 6,
+    "displayName": "鱼鱼银行",
+    "icon": "assets/icon.svg",
+    "webUiClient": "dist/webui.js",
+    "describe": "describe.json",
+    "tags": [
+      "companion",
+      "requires-extension"
+    ],
+    "locales": {
+      "zh": {
+        "displayName": "鱼鱼银行",
+        "description": "跨世界货币兑换与储蓄银行：零修改打通《模拟鱼生》与《自定义农场》双向换汇（支持手续费与热调汇率），内置活期复利与 7/30 天定期存单计息，并预留可插拔多货币接口供未来新插件接入。"
+      },
+      "en": {
+        "displayName": "Fish Bank",
+        "description": "Cross-world currency exchange and savings bank bridging Life and Custom Farm with zero patches to host plugins, demand/term deposits with daily interest, and pluggable adapters for future economy plugins."
+      }
+    }
+  }
+}
