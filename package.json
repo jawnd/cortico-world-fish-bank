@@ -9,7 +9,7 @@
   "homepage": "https://github.com/jawnd/cortico-world-fish-bank#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/jawnd/cortico-world-fish-bank.git"
+    "url": "git+https://github.com/jawnd/cortico-world-fish-bank.git"
   },
   "bugs": {
     "url": "https://github.com/jawnd/cortico-world-fish-bank/issues"
